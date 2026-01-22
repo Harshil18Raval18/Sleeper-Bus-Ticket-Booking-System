@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleeper Bus Booking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 20px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .bus-layout {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .bus-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .driver-section {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #333;
+            color: white;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .seat-layout {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .seat-row {
+            display: contents;
+        }
+
+        .seat {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            font-weight: 600;
+            position: relative;
+            min-height: 80px;
+        }
+
+        .seat::before {
+            content: '💺';
+            font-size: 32px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .seat.window::after {
+            content: '🪟';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 16px;
+        }
+
+        .seat.available {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .seat.available:hover {
+            background: #4caf50;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+
+        .seat.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .seat.selected::before {
+            content: '✓';
+            font-size: 32px;
+        }
+
+        .seat.unavailable {
+            background: #f0f0f0;
+            color: #999;
+            cursor: not-allowed;
+            border-color: #ddd;
+            opacity: 0.5;
+        }
+
+        .seat.unavailable::before {
+            content: '✗';
+            font-size: 24px;
+        }
+
+        .seat-info {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .seat-price {
+            font-size: 10px;
+            color: #666;
+        }
+
+        .seat.selected .seat-price {
+            color: white;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 3px solid;
+        }
+
+        .legend-box.available {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+
+        .legend-box.selected {
+            background: #667eea;
+            border-color: #667eea;
+        }
+
+        .legend-box.unavailable {
+            background: #f0f0f0;
+            border-color: #ddd;
+            opacity: 0.5;
+        }
+
+        .booking-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border: 2px solid #667eea;
+        }
+
+        .booking-summary h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #667eea;
+        }
+
+        .ticket-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .ticket-modal.show {
+            display: flex;
+        }
+
+        .ticket {
+            background: white;
+            max-width: 600px;
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .ticket-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .ticket-header h2 {
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .ticket-body {
+            padding: 30px;
+        }
+
+        .ticket-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #e0e0e0;
+        }
+
+        .ticket-section:last-child {
+            border-bottom: none;
+        }
+
+        .ticket-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .ticket-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+        }
+
+        .ticket-label {
+            color: #666;
+            font-weight: 600;
+        }
+
+        .ticket-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .ticket-footer {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            text-align: center;
+        }
+
+        .ticket-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn-print {
+            background: #4caf50;
+        }
+
+        .btn-close {
+            background: #666;
+        }
+
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: #f0f0f0;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .seat-layout {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            
+            .ticket-modal, .ticket-modal * {
+                visibility: visible;
+            }
+            
+            .ticket-modal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                background: white;
+            }
+            
+            .ticket-actions {
+                display: none;
+            }
+        }
+
+        .meal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .meal-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 10px;
+        }
+
+        .prediction-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .prediction-result h2 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚌 Sleeper Bus Booking System</h1>
+            <p>Ahmedabad to Mumbai - Book Your Journey</p>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('home')">🏠 Home</button>
+            <button class="nav-tab" onclick="showTab('stations')">📍 Stations</button>
+            <button class="nav-tab" onclick="showTab('booking')">🎫 Book Ticket</button>
+            <button class="nav-tab" onclick="showTab('meals')">🍽️ Meals</button>
+            <button class="nav-tab" onclick="showTab('prediction')">📊 Prediction</button>
+        </div>
+
+        <div class="content">
+            <!-- Home Tab -->
+            <div id="home" class="tab-content active">
+                <h2>Welcome to Sleeper Bus Booking System</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3 id="totalStations">-</h3>
+                        <p>Stations</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalSeats">-</h3>
+                        <p>Total Seats</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalMeals">-</h3>
+                        <p>Meal Options</p>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info">
+                    <strong>ℹ️ System Status:</strong>
+                    <p id="systemStatus">Loading...</p>
+                </div>
+
+                <h3>Quick Start Guide</h3>
+                <div class="grid">
+                    <div class="card">
+                        <h3>1️⃣ View Stations</h3>
+                        <p>Browse all available stations on the Ahmedabad to Mumbai route</p>
+                    </div>
+                    <div class="card">
+                        <h3>2️⃣ Book Ticket</h3>
+                        <p>Select your journey, choose seats, and add meals</p>
+                    </div>
+                    <div class="card">
+                        <h3>3️⃣ Check Prediction</h3>
+                        <p>See ML-powered booking confirmation probability</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stations Tab -->
+            <div id="stations" class="tab-content">
+                <h2>Available Stations</h2>
+                <div id="stationsList" class="loading">Loading stations...</div>
+            </div>
+
+            <!-- Booking Tab -->
+            <div id="booking" class="tab-content">
+                <h2>Book Your Ticket</h2>
+                <div id="bookingAlert"></div>
+                
+                <form id="bookingForm">
+                    <div class="two-column">
+                        <div class="form-group">
+                            <label>From Station</label>
+                            <select id="fromStation" required>
+                                <option value="">Select boarding station</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>To Station</label>
+                            <select id="toStation" required>
+                                <option value="">Select destination</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Travel Date</label>
+                        <input type="date" id="travelDate" required>
+                    </div>
+
+                    <button type="button" class="btn" onclick="checkAvailability()">Check Seat Availability</button>
+
+                    <div id="seatsSection" style="display: none; margin-top: 30px;">
+                        <div class="bus-layout">
+                            <div class="bus-header">
+                                <h3>🚌 Select Your Seats</h3>
+                                <p>Choose your preferred seats for the journey</p>
+                            </div>
+                            
+                            <div class="driver-section">
+                                🚗 DRIVER
+                            </div>
+                            
+                            <div id="seatLayout" class="seat-layout"></div>
+                            
+                            <div class="legend">
+                                <div class="legend-item">
+                                    <div class="legend-box available"></div>
+                                    <span>Available</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-box selected"></div>
+                                    <span>Selected</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-box unavailable"></div>
+                                    <span>Booked</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="bookingSummary" class="booking-summary" style="display: none;">
+                            <h3>📋 Booking Summary</h3>
+                            <div id="summaryContent"></div>
+                        </div>
+                    </div>
+
+                    <div id="passengerSection" style="display: none; margin-top: 30px;">
+                        <h3>Passenger Information</h3>
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="passengerName" required>
+                        </div>
+                        <div class="two-column">
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="passengerEmail" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Phone</label>
+                                <input type="tel" id="passengerPhone" placeholder="+919876543210" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="mealsSection" style="display: none; margin-top: 30px;">
+                        <h3>Add Meals (Optional)</h3>
+                        <div id="mealsList"></div>
+                    </div>
+
+                    <div id="bookingActions" style="display: none; margin-top: 30px;">
+                        <button type="button" class="btn" onclick="reviewAndConfirm()" style="font-size: 1.2em; padding: 15px 40px;">
+                            📋 Review & Confirm Booking
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Meals Tab -->
+            <div id="meals" class="tab-content">
+                <h2>Available Meals</h2>
+                <div id="mealsList2" class="loading">Loading meals...</div>
+            </div>
+
+            <!-- Prediction Tab -->
+            <div id="prediction" class="tab-content">
+                <h2>Booking Confirmation Prediction</h2>
+                <p>Use our ML model to predict the likelihood of booking confirmation</p>
+                
+                <div class="two-column">
+                    <div class="form-group">
+                        <label>From Station</label>
+                        <select id="predFromStation">
+                            <option value="">Select station</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>To Station</label>
+                        <select id="predToStation">
+                            <option value="">Select station</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="two-column">
+                    <div class="form-group">
+                        <label>Travel Date</label>
+                        <input type="date" id="predTravelDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Days Until Departure</label>
+                        <input type="number" id="predDays" value="7" min="0">
+                    </div>
+                </div>
+
+                <div class="two-column">
+                    <div class="form-group">
+                        <label>Current Occupancy</label>
+                        <input type="number" id="predOccupancy" value="10" min="0" max="40">
+                    </div>
+                    <div class="form-group">
+                        <label>Total Seats</label>
+                        <input type="number" id="predTotalSeats" value="40" readonly>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="getPrediction()">Get Prediction</button>
+
+                <div id="predictionResult"></div>
+            </div>
+
+            <!-- Payment Tab -->
+            <div id="payment" class="tab-content">
+                <div style="text-align: center; padding: 40px;">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 15px; margin-bottom: 30px;">
+                        <h2 style="font-size: 2.5em; margin-bottom: 20px;">🎉 Booking Confirmed!</h2>
+                        <p style="font-size: 1.2em; margin-bottom: 10px;">Booking ID: <strong id="paymentBookingId">-</strong></p>
+                        <p style="font-size: 1.1em;">Status: <strong>CONFIRMED</strong></p>
+                    </div>
+
+                    <div style="background: white; border: 3px solid #667eea; border-radius: 15px; padding: 40px; max-width: 600px; margin: 0 auto;">
+                        <h3 style="color: #667eea; font-size: 2em; margin-bottom: 20px;">💳 Complete Your Payment</h3>
+                        
+                        <div style="background: #f0f7ff; padding: 30px; border-radius: 10px; margin: 20px 0;">
+                            <p style="font-size: 1.1em; color: #333; margin-bottom: 15px;">
+                                <strong>Total Amount to Pay:</strong>
+                            </p>
+                            <p style="font-size: 3em; color: #667eea; font-weight: bold; margin: 20px 0;" id="paymentAmount">₹0.00</p>
+                        </div>
+
+                        <div style="background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white; padding: 30px; border-radius: 10px; margin: 20px 0;">
+                            <p style="font-size: 1.2em; margin-bottom: 15px;">
+                                <strong>📱 Make Online Payment to:</strong>
+                            </p>
+                            <p style="font-size: 3.5em; font-weight: bold; margin: 20px 0; letter-spacing: 2px;">
+                                9664993164
+                            </p>
+                            <button class="btn" onclick="callPaymentNumber()" style="background: white; color: #4caf50; font-size: 1.2em; padding: 15px 40px; margin-top: 10px;">
+                                📞 Call Now
+                            </button>
+                        </div>
+
+                        <div style="background: #fff3cd; border: 2px solid #ffc107; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                            <p style="color: #856404; font-size: 1em; margin: 0;">
+                                <strong>⚠️ Important:</strong> Please have your Booking ID ready when making the payment. 
+                                After payment, you will receive a confirmation message.
+                            </p>
+                        </div>
+
+                        <div style="margin-top: 30px;">
+                            <h4 style="color: #667eea; margin-bottom: 15px;">Payment Methods Accepted:</h4>
+                            <p style="color: #666; font-size: 1em;">
+                                UPI • PhonePe • Google Pay • Paytm • Bank Transfer
+                            </p>
+                        </div>
+
+                        <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+                            <button class="btn" onclick="showTicketFromPayment()" style="background: #667eea;">
+                                📄 View Ticket Details
+                            </button>
+                            <button class="btn" onclick="backToHome()" style="background: #666; margin-left: 10px;">
+                                🏠 Back to Home
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="reviewModal" class="ticket-modal">
+        <div class="ticket">
+            <div class="ticket-header">
+                <h2>📋 Review Your Booking</h2>
+                <p>Please verify all details before confirming</p>
+            </div>
+            
+            <div class="ticket-body">
+                <div class="ticket-section">
+                    <h3>👤 Passenger Information</h3>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Name:</span>
+                        <span class="ticket-value" id="reviewPassengerName">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Email:</span>
+                        <span class="ticket-value" id="reviewPassengerEmail">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Phone:</span>
+                        <span class="ticket-value" id="reviewPassengerPhone">-</span>
+                    </div>
+                </div>
+
+                <div class="ticket-section">
+                    <h3>🚌 Journey Details</h3>
+                    <div class="ticket-row">
+                        <span class="ticket-label">From:</span>
+                        <span class="ticket-value" id="reviewFrom">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">To:</span>
+                        <span class="ticket-value" id="reviewTo">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Travel Date:</span>
+                        <span class="ticket-value" id="reviewTravelDate">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Selected Seats:</span>
+                        <span class="ticket-value" id="reviewSeats">-</span>
+                    </div>
+                </div>
+
+                <div class="ticket-section" id="reviewMealsSection" style="display: none;">
+                    <h3>🍽️ Selected Meals</h3>
+                    <div id="reviewMeals"></div>
+                </div>
+
+                <div class="ticket-section" style="background: #f0f7ff; padding: 20px; border-radius: 10px;">
+                    <h3 style="color: #667eea;">💰 Payment Summary</h3>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Seat Charges:</span>
+                        <span class="ticket-value" id="reviewSeatTotal">₹0.00</span>
+                    </div>
+                    <div class="ticket-row" id="reviewMealTotalRow" style="display: none;">
+                        <span class="ticket-label">Meal Charges:</span>
+                        <span class="ticket-value" id="reviewMealTotal">₹0.00</span>
+                    </div>
+                    <div class="ticket-row" style="font-size: 1.3em; color: #667eea; margin-top: 10px; padding-top: 10px; border-top: 2px solid #667eea;">
+                        <span class="ticket-label"><strong>Total Amount:</strong></span>
+                        <span class="ticket-value"><strong id="reviewTotalAmount">₹0.00</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ticket-footer">
+                <p style="margin-bottom: 20px;"><strong>⚠️ Please verify all details carefully</strong></p>
+                <div class="ticket-actions">
+                    <button class="btn" onclick="finalConfirmBooking()" style="background: #4caf50; font-size: 1.1em;">
+                        ✓ Confirm & Proceed to Payment
+                    </button>
+                    <button class="btn btn-close" onclick="closeReview()">
+                        ← Go Back & Edit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div id="ticketModal" class="ticket-modal">
+        <div class="ticket">
+            <div class="ticket-header">
+                <h2>🎫 Booking Confirmed!</h2>
+                <p>Your ticket has been successfully booked</p>
+            </div>
+            
+            <div class="ticket-body">
+                <div class="ticket-section">
+                    <h3>📋 Booking Details</h3>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Booking ID:</span>
+                        <span class="ticket-value" id="ticketBookingId">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Status:</span>
+                        <span class="ticket-value" id="ticketStatus">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Booking Date:</span>
+                        <span class="ticket-value" id="ticketBookingDate">-</span>
+                    </div>
+                </div>
+
+                <div class="ticket-section">
+                    <h3>👤 Passenger Information</h3>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Name:</span>
+                        <span class="ticket-value" id="ticketPassengerName">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Email:</span>
+                        <span class="ticket-value" id="ticketPassengerEmail">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Phone:</span>
+                        <span class="ticket-value" id="ticketPassengerPhone">-</span>
+                    </div>
+                </div>
+
+                <div class="ticket-section">
+                    <h3>🚌 Journey Details</h3>
+                    <div class="ticket-row">
+                        <span class="ticket-label">From:</span>
+                        <span class="ticket-value" id="ticketFrom">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">To:</span>
+                        <span class="ticket-value" id="ticketTo">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Travel Date:</span>
+                        <span class="ticket-value" id="ticketTravelDate">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Seats:</span>
+                        <span class="ticket-value" id="ticketSeats">-</span>
+                    </div>
+                </div>
+
+                <div class="ticket-section" id="ticketMealsSection" style="display: none;">
+                    <h3>🍽️ Meals</h3>
+                    <div id="ticketMeals"></div>
+                </div>
+
+                <div class="ticket-section">
+                    <h3>💰 Payment Details</h3>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Total Amount:</span>
+                        <span class="ticket-value" id="ticketAmount">-</span>
+                    </div>
+                    <div class="ticket-row">
+                        <span class="ticket-label">Payment Status:</span>
+                        <span class="ticket-value" style="color: #ff9800;">⏳ PENDING</span>
+                    </div>
+                </div>
+
+                <div class="ticket-section" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; border-radius: 10px; color: white;">
+                    <h3 style="color: white; text-align: center; margin-bottom: 15px;">📞 Complete Payment</h3>
+                    <div style="text-align: center; background: white; padding: 20px; border-radius: 8px; margin: 15px 0;">
+                        <p style="color: #333; font-size: 0.95em; margin-bottom: 10px;">Contact this number to complete payment:</p>
+                        <p style="color: #667eea; font-size: 2.5em; font-weight: bold; margin: 10px 0;">966</p>
+                        <button class="btn" onclick="callPaymentNumber()" style="background: #4caf50; margin-top: 10px;">
+                            📞 Call Now
+                        </button>
+                    </div>
+                    <p style="font-size: 0.9em; text-align: center; margin-top: 10px;">
+                        Please have your Booking ID ready when calling
+                    </p>
+                </div>
+
+                <div class="qr-code">
+                    QR Code<br>
+                    <small id="ticketQR">-</small>
+                </div>
+            </div>
+
+            <div class="ticket-footer">
+                <p><strong>Important:</strong> Please carry a valid ID proof while traveling</p>
+                <div class="ticket-actions">
+                    <button class="btn btn-print" onclick="printTicket()">🖨️ Print Ticket</button>
+                    <button class="btn btn-close" onclick="closeTicket()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let stations = [];
+        let selectedSeats = [];
+        let availableSeats = [];
+        let meals = [];
+        let currentBookingData = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHomeData();
+            loadStations();
+            loadMeals();
+            
+            // Set minimum date to today
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            document.getElementById('travelDate').min = todayStr;
+            document.getElementById('predTravelDate').min = todayStr;
+            
+            // Set default date to tomorrow
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+            document.getElementById('travelDate').value = tomorrowStr;
+            document.getElementById('predTravelDate').value = tomorrowStr;
+        });
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all nav tabs
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        async function loadHomeData() {
+            try {
+                const health = await fetch(`${API_BASE}/health`).then(r => r.json());
+                document.getElementById('systemStatus').textContent = 
+                    `Database: ${health.database} | Cache: ${health.cache} | Status: ${health.status}`;
+                
+                const stationsData = await fetch(`${API_BASE}/api/stations`).then(r => r.json());
+                document.getElementById('totalStations').textContent = stationsData.length;
+                
+                const seatsData = await fetch(`${API_BASE}/api/seats`).then(r => r.json());
+                document.getElementById('totalSeats').textContent = seatsData.length;
+                
+                const mealsData = await fetch(`${API_BASE}/api/meals`).then(r => r.json());
+                document.getElementById('totalMeals').textContent = mealsData.length;
+            } catch (error) {
+                document.getElementById('systemStatus').textContent = 'Error loading system status';
+            }
+        }
+
+        async function loadStations() {
+            try {
+                const response = await fetch(`${API_BASE}/api/stations`);
+                stations = await response.json();
+                
+                // Display stations
+                const stationsList = document.getElementById('stationsList');
+                stationsList.innerHTML = '';
+                stationsList.className = 'grid';
+                
+                stations.forEach(station => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <h3>${station.name}</h3>
+                        <p><strong>Sequence:</strong> ${station.sequence_number}</p>
+                        <p><strong>Distance:</strong> ${station.distance_from_start} km</p>
+                        <p><strong>Arrival:</strong> ${station.estimated_arrival_time}</p>
+                    `;
+                    stationsList.appendChild(card);
+                });
+                
+                // Populate dropdowns
+                const fromStation = document.getElementById('fromStation');
+                const toStation = document.getElementById('toStation');
+                const predFrom = document.getElementById('predFromStation');
+                const predTo = document.getElementById('predToStation');
+                
+                stations.forEach(station => {
+                    fromStation.innerHTML += `<option value="${station.station_id}">${station.name}</option>`;
+                    toStation.innerHTML += `<option value="${station.station_id}">${station.name}</option>`;
+                    predFrom.innerHTML += `<option value="${station.station_id}">${station.name}</option>`;
+                    predTo.innerHTML += `<option value="${station.station_id}">${station.name}</option>`;
+                });
+            } catch (error) {
+                document.getElementById('stationsList').innerHTML = 
+                    '<div class="alert alert-error">Error loading stations</div>';
+            }
+        }
+
+        async function loadMeals() {
+            try {
+                const response = await fetch(`${API_BASE}/api/meals`);
+                meals = await response.json();
+                
+                // Display in meals tab
+                const mealsList2 = document.getElementById('mealsList2');
+                mealsList2.innerHTML = '';
+                mealsList2.className = 'grid';
+                
+                meals.forEach(meal => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <h3>${meal.name}</h3>
+                        <p>${meal.description}</p>
+                        <p><strong>Price:</strong> ₹${meal.price}</p>
+                        <p><strong>Category:</strong> ${meal.category}</p>
+                    `;
+                    mealsList2.appendChild(card);
+                });
+            } catch (error) {
+                document.getElementById('mealsList2').innerHTML = 
+                    '<div class="alert alert-error">Error loading meals</div>';
+            }
+        }
+
+        async function checkAvailability() {
+            const from = document.getElementById('fromStation').value;
+            const to = document.getElementById('toStation').value;
+            const date = document.getElementById('travelDate').value;
+            
+            if (!from || !to || !date) {
+                showAlert('bookingAlert', 'Please select all fields', 'error');
+                return;
+            }
+            
+            // Validate date is not in the past
+            const selectedDate = new Date(date);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (selectedDate < today) {
+                showAlert('bookingAlert', 'Please select today or a future date', 'error');
+                return;
+            }
+            
+            try {
+                showAlert('bookingAlert', 'Checking seat availability...', 'info');
+                
+                const response = await fetch(
+                    `${API_BASE}/api/seats/availability?from=${from}&to=${to}&date=${date}`
+                );
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    showAlert('bookingAlert', `Error: ${error.detail || 'Failed to check availability'}`, 'error');
+                    return;
+                }
+                
+                const data = await response.json();
+                availableSeats = data.available_seats || [];
+                
+                if (availableSeats.length === 0) {
+                    showAlert('bookingAlert', 'No seats available for this route and date. Please try different options.', 'error');
+                    document.getElementById('seatsSection').style.display = 'none';
+                    return;
+                }
+                
+                displaySeats(availableSeats);
+                document.getElementById('seatsSection').style.display = 'block';
+                document.getElementById('passengerSection').style.display = 'none';
+                document.getElementById('mealsSection').style.display = 'none';
+                displayMealsForBooking();
+                showAlert('bookingAlert', `Found ${availableSeats.length} available seats! Select your preferred seats.`, 'success');
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('bookingAlert', 'Error checking availability: ' + error.message, 'error');
+            }
+        }
+
+        function displaySeats(seats) {
+            const seatLayout = document.getElementById('seatLayout');
+            seatLayout.innerHTML = '';
+            
+            // Sort seats by seat number for proper layout
+            seats.sort((a, b) => {
+                const aNum = parseInt(a.seat_number.substring(1));
+                const bNum = parseInt(b.seat_number.substring(1));
+                return aNum - bNum;
+            });
+            
+            // Create a mapping for sequential numbering S1-S40
+            seats.forEach((seat, index) => {
+                const seatDiv = document.createElement('div');
+                
+                // Sequential number S1, S2, S3... S40
+                const sequentialNumber = index + 1;
+                const displayNumber = `S${sequentialNumber}`;
+                
+                // Determine if it's a window seat (edge seats in 4-column layout)
+                // Window seats are at positions: 1, 4, 5, 8, 9, 12, etc. (columns 0 and 3 in each row)
+                const isWindowSeat = (index % 4 === 0) || (index % 4 === 3);
+                
+                seatDiv.className = `seat available ${isWindowSeat ? 'window' : ''}`;
+                seatDiv.innerHTML = `
+                    <div class="seat-info">${displayNumber}</div>
+                    <div class="seat-price">₹${seat.price}</div>
+                `;
+                
+                // Store the sequential number with the seat data
+                seat.displayNumber = displayNumber;
+                seat.sequentialIndex = sequentialNumber;
+                
+                seatDiv.onclick = () => toggleSeat(seat, seatDiv);
+                seatLayout.appendChild(seatDiv);
+            });
+            
+            updateBookingSummary();
+        }
+
+        function toggleSeat(seat, element) {
+            const index = selectedSeats.findIndex(s => s.seat_id === seat.seat_id);
+            
+            if (index > -1) {
+                selectedSeats.splice(index, 1);
+                element.classList.remove('selected');
+                element.classList.add('available');
+            } else {
+                selectedSeats.push(seat);
+                element.classList.remove('available');
+                element.classList.add('selected');
+            }
+            
+            updateBookingSummary();
+            document.getElementById('passengerSection').style.display = 
+                selectedSeats.length > 0 ? 'block' : 'none';
+            document.getElementById('mealsSection').style.display = 
+                selectedSeats.length > 0 ? 'block' : 'none';
+            document.getElementById('bookingActions').style.display = 
+                selectedSeats.length > 0 ? 'block' : 'none';
+        }
+
+        function updateBookingSummary() {
+            const summary = document.getElementById('bookingSummary');
+            const content = document.getElementById('summaryContent');
+            
+            if (selectedSeats.length === 0) {
+                summary.style.display = 'none';
+                return;
+            }
+            
+            summary.style.display = 'block';
+            
+            const seatTotal = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
+            const seatNumbers = selectedSeats.map(s => s.displayNumber || `S${s.sequentialIndex || parseInt(s.seat_number.substring(1))}`).join(', ');
+            
+            // Calculate meal total
+            let mealTotal = 0;
+            let selectedMealNames = [];
+            meals.forEach(meal => {
+                const checkbox = document.getElementById(`meal_${meal.meal_id}`);
+                if (checkbox && checkbox.checked) {
+                    mealTotal += meal.price;
+                    selectedMealNames.push(meal.name);
+                }
+            });
+            
+            const totalAmount = seatTotal + mealTotal;
+            
+            let mealsHtml = '';
+            if (mealTotal > 0) {
+                mealsHtml = `
+                    <div class="summary-item">
+                        <span>Selected Meals:</span>
+                        <span>${selectedMealNames.join(', ')}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Meal Total:</span>
+                        <span>₹${mealTotal.toFixed(2)}</span>
+                    </div>
+                `;
+            }
+            
+            content.innerHTML = `
+                <div class="summary-item">
+                    <span>Selected Seats:</span>
+                    <span>${seatNumbers}</span>
+                </div>
+                <div class="summary-item">
+                    <span>Number of Seats:</span>
+                    <span>${selectedSeats.length}</span>
+                </div>
+                <div class="summary-item">
+                    <span>Seat Total:</span>
+                    <span>₹${seatTotal.toFixed(2)}</span>
+                </div>
+                ${mealsHtml}
+                <div class="summary-item">
+                    <span>Total Amount:</span>
+                    <span>₹${totalAmount.toFixed(2)}</span>
+                </div>
+            `;
+        }
+
+        function displayMealsForBooking() {
+            const mealsList = document.getElementById('mealsList');
+            mealsList.innerHTML = '';
+            
+            meals.forEach(meal => {
+                const mealDiv = document.createElement('div');
+                mealDiv.className = 'meal-item';
+                mealDiv.innerHTML = `
+                    <div>
+                        <input type="checkbox" id="meal_${meal.meal_id}" value="${meal.meal_id}" onchange="updateBookingSummary()">
+                        <label for="meal_${meal.meal_id}">
+                            <strong>${meal.name}</strong> - ₹${meal.price}
+                            <br><small style="color: #666;">${meal.description}</small>
+                        </label>
+                    </div>
+                `;
+                mealsList.appendChild(mealDiv);
+            });
+        }
+
+        async function reviewAndConfirm() {
+            if (selectedSeats.length === 0) {
+                showAlert('bookingAlert', 'Please select at least one seat', 'error');
+                return;
+            }
+            
+            const name = document.getElementById('passengerName').value;
+            const email = document.getElementById('passengerEmail').value;
+            const phone = document.getElementById('passengerPhone').value;
+            
+            if (!name || !email || !phone) {
+                showAlert('bookingAlert', 'Please fill in all passenger details', 'error');
+                return;
+            }
+            
+            // Get selected meals
+            const selectedMeals = [];
+            let mealTotal = 0;
+            meals.forEach(meal => {
+                const checkbox = document.getElementById(`meal_${meal.meal_id}`);
+                if (checkbox && checkbox.checked) {
+                    selectedMeals.push({
+                        meal_id: meal.meal_id,
+                        quantity: 1,
+                        name: meal.name,
+                        price: meal.price
+                    });
+                    mealTotal += meal.price;
+                }
+            });
+            
+            const fromStationId = document.getElementById('fromStation').value;
+            const toStationId = document.getElementById('toStation').value;
+            const travelDate = document.getElementById('travelDate').value;
+            
+            const seatTotal = selectedSeats.reduce((sum, seat) => sum + seat.price, 0);
+            const totalAmount = seatTotal + mealTotal;
+            
+            // Store booking data for later
+            currentBookingData = {
+                passenger_info: {
+                    name: name,
+                    email: email,
+                    phone: phone
+                },
+                seat_ids: selectedSeats.map(s => s.seat_id),
+                boarding_station_id: fromStationId,
+                alighting_station_id: toStationId,
+                travel_date: travelDate,
+                meal_selections: selectedMeals.map(m => ({
+                    meal_id: m.meal_id,
+                    quantity: m.quantity
+                })),
+                // For display
+                fromStation: stations.find(s => s.station_id === fromStationId)?.name || 'N/A',
+                toStation: stations.find(s => s.station_id === toStationId)?.name || 'N/A',
+                seats: selectedSeats,
+                meals: selectedMeals,
+                seatTotal: seatTotal,
+                mealTotal: mealTotal,
+                totalAmount: totalAmount
+            };
+            
+            // Show review modal
+            showReviewModal(currentBookingData);
+        }
+
+        function showReviewModal(data) {
+            document.getElementById('reviewPassengerName').textContent = data.passenger_info.name;
+            document.getElementById('reviewPassengerEmail').textContent = data.passenger_info.email;
+            document.getElementById('reviewPassengerPhone').textContent = data.passenger_info.phone;
+            
+            document.getElementById('reviewFrom').textContent = data.fromStation;
+            document.getElementById('reviewTo').textContent = data.toStation;
+            document.getElementById('reviewTravelDate').textContent = new Date(data.travel_date).toLocaleDateString('en-IN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            const seatNumbers = data.seats.map(s => s.displayNumber || `S${s.sequentialIndex || parseInt(s.seat_number.substring(1))}`).join(', ');
+            document.getElementById('reviewSeats').textContent = seatNumbers;
+            
+            document.getElementById('reviewSeatTotal').textContent = '₹' + data.seatTotal.toFixed(2);
+            
+            if (data.meals && data.meals.length > 0) {
+                document.getElementById('reviewMealsSection').style.display = 'block';
+                document.getElementById('reviewMealTotalRow').style.display = 'flex';
+                const mealsHtml = data.meals.map(meal => `
+                    <div class="ticket-row">
+                        <span class="ticket-label">${meal.name}:</span>
+                        <span class="ticket-value">₹${meal.price}</span>
+                    </div>
+                `).join('');
+                document.getElementById('reviewMeals').innerHTML = mealsHtml;
+                document.getElementById('reviewMealTotal').textContent = '₹' + data.mealTotal.toFixed(2);
+            } else {
+                document.getElementById('reviewMealsSection').style.display = 'none';
+                document.getElementById('reviewMealTotalRow').style.display = 'none';
+            }
+            
+            document.getElementById('reviewTotalAmount').textContent = '₹' + data.totalAmount.toFixed(2);
+            
+            document.getElementById('reviewModal').classList.add('show');
+        }
+
+        function closeReview() {
+            document.getElementById('reviewModal').classList.remove('show');
+        }
+
+        async function finalConfirmBooking() {
+            if (!currentBookingData) {
+                showAlert('bookingAlert', 'Booking data not found', 'error');
+                return;
+            }
+            
+            closeReview();
+            showAlert('bookingAlert', 'Processing your booking...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/bookings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        passenger_info: currentBookingData.passenger_info,
+                        seat_ids: currentBookingData.seat_ids,
+                        boarding_station_id: currentBookingData.boarding_station_id,
+                        alighting_station_id: currentBookingData.alighting_station_id,
+                        travel_date: currentBookingData.travel_date,
+                        meal_selections: currentBookingData.meal_selections
+                    })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    // Store ticket data
+                    currentBookingData.bookingId = result.booking_id;
+                    currentBookingData.status = result.status;
+                    currentBookingData.bookingDate = new Date().toLocaleString();
+                    
+                    // Show payment page
+                    showPaymentPage(currentBookingData);
+                    
+                    // Reset form
+                    selectedSeats = [];
+                    document.getElementById('bookingForm').reset();
+                    document.getElementById('seatsSection').style.display = 'none';
+                    document.getElementById('passengerSection').style.display = 'none';
+                    document.getElementById('mealsSection').style.display = 'none';
+                    document.getElementById('bookingActions').style.display = 'none';
+                    document.getElementById('bookingSummary').style.display = 'none';
+                    showAlert('bookingAlert', '', 'success');
+                } else {
+                    const error = await response.json();
+                    showAlert('bookingAlert', `Booking failed: ${error.detail || 'Unknown error'}`, 'error');
+                }
+            } catch (error) {
+                showAlert('bookingAlert', 'Error creating booking: ' + error.message, 'error');
+            }
+        }
+
+        function showPaymentPage(data) {
+            document.getElementById('paymentBookingId').textContent = data.bookingId;
+            document.getElementById('paymentAmount').textContent = '₹' + data.totalAmount.toFixed(2);
+            
+            // Switch to payment tab
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById('payment').classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function showTicketFromPayment() {
+            if (currentBookingData) {
+                showTicket(currentBookingData);
+            }
+        }
+
+        function backToHome() {
+            showTab('home');
+            currentBookingData = null;
+        }
+
+        function callPaymentNumber() {
+            window.location.href = 'tel:9664993164';
+        }
+
+        async function confirmBooking() {
+            // This function is kept for backward compatibility but redirects to review
+            await reviewAndConfirm();
+        }
+
+        async function createBooking() {
+            // This function is kept for backward compatibility but redirects to review
+            await reviewAndConfirm();
+        }
+
+        function showTicket(ticketData) {
+            // Populate ticket details
+            document.getElementById('ticketBookingId').textContent = ticketData.bookingId;
+            document.getElementById('ticketStatus').textContent = ticketData.status.toUpperCase();
+            document.getElementById('ticketBookingDate').textContent = ticketData.bookingDate;
+            
+            document.getElementById('ticketPassengerName').textContent = ticketData.passengerName || ticketData.passenger_info.name;
+            document.getElementById('ticketPassengerEmail').textContent = ticketData.passengerEmail || ticketData.passenger_info.email;
+            document.getElementById('ticketPassengerPhone').textContent = ticketData.passengerPhone || ticketData.passenger_info.phone;
+            
+            document.getElementById('ticketFrom').textContent = ticketData.fromStation;
+            document.getElementById('ticketTo').textContent = ticketData.toStation;
+            document.getElementById('ticketTravelDate').textContent = new Date(ticketData.travelDate || ticketData.travel_date).toLocaleDateString('en-IN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            const seatNumbers = ticketData.seats.map(s => s.displayNumber || `S${s.sequentialIndex || parseInt(s.seat_number.substring(1))}`).join(', ');
+            document.getElementById('ticketSeats').textContent = seatNumbers;
+            
+            // Show meals if any
+            if (ticketData.meals && ticketData.meals.length > 0) {
+                document.getElementById('ticketMealsSection').style.display = 'block';
+                const mealsHtml = ticketData.meals.map(meal => `
+                    <div class="ticket-row">
+                        <span class="ticket-label">${meal.name}:</span>
+                        <span class="ticket-value">₹${meal.price} x ${meal.quantity}</span>
+                    </div>
+                `).join('');
+                document.getElementById('ticketMeals').innerHTML = mealsHtml;
+            } else {
+                document.getElementById('ticketMealsSection').style.display = 'none';
+            }
+            
+            document.getElementById('ticketAmount').textContent = '₹' + ticketData.totalAmount.toFixed(2);
+            document.getElementById('ticketQR').textContent = ticketData.bookingId.substring(0, 8).toUpperCase();
+            
+            // Show modal
+            document.getElementById('ticketModal').classList.add('show');
+        }
+
+        function closeTicket() {
+            document.getElementById('ticketModal').classList.remove('show');
+        }
+
+        function printTicket() {
+            window.print();
+        }
+
+        async function getPrediction() {
+            const from = document.getElementById('predFromStation').value;
+            const to = document.getElementById('predToStation').value;
+            const date = document.getElementById('predTravelDate').value;
+            const days = document.getElementById('predDays').value;
+            const occupancy = document.getElementById('predOccupancy').value;
+            const totalSeats = document.getElementById('predTotalSeats').value;
+            
+            if (!from || !to || !date) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/predictions/confirmation`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        boarding_station_id: from,
+                        alighting_station_id: to,
+                        travel_date: date,
+                        current_occupancy: parseInt(occupancy),
+                        total_seats: parseInt(totalSeats),
+                        days_until_departure: parseInt(days)
+                    })
+                });
+                
+                const result = await response.json();
+                
+                document.getElementById('predictionResult').innerHTML = `
+                    <div class="prediction-result">
+                        <h2>${result.confirmation_probability}%</h2>
+                        <p>Booking Confirmation Probability</p>
+                        <p style="margin-top: 20px;">Model Confidence: ${(result.confidence * 100).toFixed(1)}%</p>
+                        <p>Historical Demand: ${result.factors.historical_demand}</p>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('predictionResult').innerHTML = 
+                    '<div class="alert alert-error">Error getting prediction</div>';
+            }
+        }
+
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            alert.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alert.innerHTML = '';
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

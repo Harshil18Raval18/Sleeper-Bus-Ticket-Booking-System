@@ -1,0 +1,7 @@
+days_until_departure
+occupancy_rate
+day_of_week
+month
+segment_popularity
+is_weekend
+season
